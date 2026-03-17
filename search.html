@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Find Grounds — GroundFinder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green: #00E676; --lime: #C6FF00;
+      --navy: #060E1A; --dark: #0B1826;
+      --card: #0F2035; --border: #1A3352;
+      --text: #E8F4FF; --muted: #6B8FAF;
+      --cricket: #FF6B35; --football: #00E676;
+    }
+    body { background: var(--navy); color: var(--text); font-family: 'DM Sans', sans-serif; }
+
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(6,14,26,0.97);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 3px; color: var(--green); text-decoration: none; }
+    .nav-logo span { color: var(--text); }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--green); }
+    .nav-cta { background: var(--green); color: var(--navy); padding: 9px 22px; border-radius: 4px; font-weight: 600; font-size: 12px; text-decoration: none; letter-spacing: 1px; text-transform: uppercase; transition: background 0.2s; }
+    .nav-cta:hover { background: var(--lime); }
+
+    /* SEARCH HERO */
+    .search-hero {
+      background: var(--dark);
+      border-bottom: 1px solid var(--border);
+      padding: 60px;
+    }
+    .search-hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(48px, 6vw, 80px);
+      letter-spacing: 3px;
+      margin-bottom: 8px;
+    }
+    .search-hero h1 span { color: var(--green); }
+    .search-hero p { color: var(--muted); font-size: 15px; margin-bottom: 32px; }
+
+    /* SEARCH BAR */
+    .search-bar {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      align-items: center;
+    }
+    .search-bar input, .search-bar select {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      padding: 8px 12px;
+    }
+    .search-bar input { flex: 1; min-width: 180px; border-right: 1px solid var(--border); }
+    .search-bar select { color: var(--text); background: var(--card); border-right: 1px solid var(--border); padding-right: 24px; cursor: pointer; }
+    .search-bar select option { background: var(--dark); color: var(--text); }
+    .search-bar button {
+      background: var(--green); color: var(--navy);
+      border: none; padding: 12px 28px; border-radius: 6px;
+      font-weight: 700; font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
+      cursor: pointer; transition: background 0.2s, transform 0.2s;
+    }
+    .search-bar button:hover { background: var(--lime); transform: scale(1.03); }
+
+    /* SPORT TABS */
+    .sport-tabs {
+      display: flex; gap: 10px; margin-top: 24px;
+    }
+    .tab-btn {
+      padding: 10px 24px;
+      border-radius: 100px;
+      font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+      border: 1px solid var(--border);
+      background: transparent; color: var(--muted);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .tab-btn.active-all { background: var(--green); color: var(--navy); border-color: var(--green); }
+    .tab-btn.active-cricket { background: var(--cricket); color: white; border-color: var(--cricket); }
+    .tab-btn.active-football { background: var(--football); color: var(--navy); border-color: var(--football); }
+    .tab-btn:not(.active-all):not(.active-cricket):not(.active-football):hover { border-color: var(--muted); color: var(--text); }
+
+    /* MAIN LAYOUT */
+    .main { display: flex; min-height: calc(100vh - 220px); }
+
+    /* FILTERS SIDEBAR */
+    .filters {
+      width: 280px; min-width: 260px;
+      background: var(--dark);
+      border-right: 1px solid var(--border);
+      padding: 32px 28px;
+      position: sticky; top: 65px; height: calc(100vh - 65px);
+      overflow-y: auto;
+    }
+    .filter-group { margin-bottom: 32px; }
+    .filter-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 600; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--green);
+      margin-bottom: 14px;
+    }
+    .filter-options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-chip {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 12px; color: var(--muted);
+      cursor: pointer; transition: all 0.2s;
+      user-select: none;
+    }
+    .filter-chip:hover { border-color: var(--text); color: var(--text); }
+    .filter-chip.selected { background: var(--green); color: var(--navy); border-color: var(--green); font-weight: 600; }
+
+    .range-slider { width: 100%; margin-top: 8px; }
+    input[type=range] {
+      width: 100%; -webkit-appearance: none; height: 3px;
+      background: linear-gradient(to right, var(--green) 0%, var(--green) 50%, var(--border) 50%);
+      border-radius: 2px; cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px;
+      background: var(--green); border-radius: 50%;
+      border: 2px solid var(--navy);
+    }
+    .range-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    /* RESULTS */
+    .results-area { flex: 1; padding: 32px 40px; }
+    .results-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .results-count {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 20px; font-weight: 600; letter-spacing: 1px;
+    }
+    .results-count span { color: var(--green); }
+    .sort-select {
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 8px 16px; border-radius: 6px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer;
+    }
+    .sort-select option { background: var(--dark); }
+
+    /* GROUND CARDS GRID */
+    .grounds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+
+    .ground-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      display: block;
+    }
+    .ground-card:hover { transform: translateY(-4px); border-color: var(--green); box-shadow: 0 16px 40px rgba(0,0,0,0.4); }
+
+    .ground-img {
+      height: 160px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 56px; position: relative;
+      overflow: hidden;
+    }
+    .cricket-bg { background: linear-gradient(135deg, #1a1000, #2a1800); }
+    .football-bg { background: linear-gradient(135deg, #001a0d, #001f14); }
+    .ground-img::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, var(--card) 0%, transparent 50%);
+    }
+    .ground-tag {
+      position: absolute; top: 12px; left: 12px;
+      padding: 3px 10px; border-radius: 3px;
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+      z-index: 1;
+    }
+    .ground-tag.cricket { background: var(--cricket); color: white; }
+    .ground-tag.football { background: var(--football); color: var(--navy); }
+    .available-badge {
+      position: absolute; top: 12px; right: 12px;
+      background: rgba(0,230,118,0.15); border: 1px solid rgba(0,230,118,0.4);
+      color: var(--green); padding: 3px 10px; border-radius: 3px;
+      font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+      z-index: 1;
+    }
+    .ground-info { padding: 18px; }
+    .ground-info h4 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .ground-meta { display: flex; gap: 14px; color: var(--muted); font-size: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .ground-meta span { display: flex; align-items: center; gap: 4px; }
+    .ground-amenities { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .amenity-tag {
+      padding: 3px 8px; background: rgba(26,51,82,0.8);
+      border-radius: 3px; font-size: 11px; color: var(--muted);
+    }
+    .ground-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .price { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; color: var(--green); }
+    .price span { font-size: 12px; color: var(--muted); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+    .rating { display: flex; align-items: center; gap: 4px; font-size: 13px; }
+    .rating .stars { color: #FFB800; }
+    .rating .count { color: var(--muted); font-size: 12px; }
+
+    .no-results {
+      text-align: center; padding: 80px 40px; color: var(--muted);
+    }
+    .no-results .icon { font-size: 64px; margin-bottom: 16px; }
+    .no-results h3 { font-size: 22px; color: var(--text); margin-bottom: 8px; }
+
+    /* GPS */
+    .gps-btn {
+      display: flex; align-items: center; gap: 7px;
+      padding: 10px 18px;
+      background: rgba(0,230,118,0.08); border: 1px solid rgba(0,230,118,0.3);
+      color: var(--green); border-radius: 6px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.2s; flex-shrink: 0;
+    }
+    .gps-btn:hover { background: rgba(0,230,118,0.15); border-color: var(--green); }
+    .gps-btn.locating { animation: gpsPulse 1s infinite; }
+    .gps-btn.active { background: var(--green); color: var(--navy); border-color: var(--green); }
+    @keyframes gpsPulse { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+    .gps-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(0,230,118,0.05); border: 1px solid rgba(0,230,118,0.15);
+      border-radius: 8px; padding: 10px 16px; margin-top: 12px; gap: 12px; flex-wrap: wrap;
+    }
+    .gps-strip-left { display: flex; align-items: center; gap: 10px; }
+    .gps-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: gpsPulse 1.5s infinite; }
+    .gps-strip p { font-size: 13px; color: var(--text); }
+    .gps-strip p span { color: var(--green); font-weight: 600; }
+    .gps-strip-grounds { display: flex; gap: 8px; flex-wrap: wrap; }
+    .gps-nearby-pill {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 100px; padding: 4px 12px;
+      font-size: 12px; color: var(--text); cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .gps-nearby-pill:hover { border-color: var(--green); color: var(--green); }
+    .gps-nearby-pill .dist { color: var(--green); font-weight: 700; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; }
+    .dist-tag {
+      font-size: 11px; color: var(--green); font-weight: 700;
+      font-family: 'Barlow Condensed', sans-serif;
+      background: rgba(0,230,118,0.1); border-radius: 3px; padding: 1px 5px;
+    }
+
+    /* LOCATION BAR */
+    .location-bar {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(0,230,118,0.05);
+      border: 1px solid rgba(0,230,118,0.18);
+      border-radius: 10px; padding: 12px 20px;
+      margin-top: 16px; flex-wrap: wrap;
+    }
+    .loc-pin {
+      font-size: 20px; flex-shrink: 0;
+      animation: locPop 0.4s ease;
+    }
+    @keyframes locPop { 0%{transform:scale(0.5);opacity:0} 100%{transform:scale(1);opacity:1} }
+    .loc-details { flex: 1; min-width: 0; }
+    .loc-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--green); margin-bottom: 2px;
+    }
+    .loc-value {
+      font-size: 14px; color: var(--text); font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .loc-coords { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .loc-change-btn {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--muted); padding: 7px 14px; border-radius: 6px;
+      font-size: 12px; font-family: 'DM Sans', sans-serif;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap; flex-shrink: 0;
+    }
+    .loc-change-btn:hover { border-color: var(--green); color: var(--green); }
+    .loc-manual-row {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      border-top: 1px solid rgba(0,230,118,0.12); padding-top: 10px; margin-top: 4px;
+    }
+    .loc-manual-input {
+      flex: 1; background: var(--dark); border: 1px solid var(--border);
+      color: var(--text); padding: 8px 12px; border-radius: 6px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none;
+      transition: border-color 0.2s;
+    }
+    .loc-manual-input:focus { border-color: var(--green); }
+    .loc-manual-input::placeholder { color: var(--muted); }
+    .loc-set-btn {
+      background: var(--green); color: var(--navy);
+      border: none; padding: 8px 16px; border-radius: 6px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; letter-spacing: 0.5px;
+      transition: background 0.2s; white-space: nowrap;
+    }
+    .loc-set-btn:hover { background: var(--lime); }
+
+    /* ADD GROUND PANEL */
+    .add-ground-panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 28px 32px;
+      margin-top: 32px; position: relative; overflow: hidden;
+    }
+    .add-ground-panel::before {
+      content: '';
+      position: absolute; right: -60px; top: -60px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(0,230,118,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .agp-header {
+      display: flex; align-items: flex-start; gap: 16px; margin-bottom: 20px;
+    }
+    .agp-icon {
+      font-size: 32px; flex-shrink: 0;
+      background: rgba(0,230,118,0.1); border: 1px solid rgba(0,230,118,0.2);
+      border-radius: 8px; width: 52px; height: 52px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .agp-title {
+      font-family: 'Bebas Neue', sans-serif; font-size: 26px;
+      letter-spacing: 2px; color: var(--green); line-height: 1;
+    }
+    .agp-sub { color: var(--muted); font-size: 13px; margin-top: 4px; line-height: 1.5; }
+    .agp-form-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+      margin-bottom: 14px;
+    }
+    .agp-form-grid.full { grid-template-columns: 1fr; }
+    .agp-field { display: flex; flex-direction: column; gap: 5px; }
+    .agp-field label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .agp-field input, .agp-field select, .agp-field textarea {
+      background: var(--dark); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 14px; border-radius: 6px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px;
+      outline: none; transition: border-color 0.2s;
+    }
+    .agp-field input:focus, .agp-field select:focus, .agp-field textarea:focus { border-color: var(--green); }
+    .agp-field select option { background: var(--dark); }
+    .agp-field textarea { resize: vertical; min-height: 72px; }
+    .agp-amenity-row {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+    }
+    .agp-amenity-chip {
+      padding: 6px 13px; border: 1px solid var(--border);
+      border-radius: 100px; font-size: 12px; color: var(--muted);
+      cursor: pointer; transition: all 0.2s; user-select: none;
+    }
+    .agp-amenity-chip:hover { border-color: var(--text); color: var(--text); }
+    .agp-amenity-chip.picked { background: var(--green); color: var(--navy); border-color: var(--green); font-weight: 600; }
+    .agp-divider {
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--muted);
+      margin: 4px 0 12px; display: flex; align-items: center; gap: 10px;
+    }
+    .agp-divider::before, .agp-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+    .agp-submit-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .agp-submit-btn {
+      background: var(--green); color: var(--navy);
+      border: none; padding: 13px 28px; border-radius: 7px;
+      font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1.5px;
+      cursor: pointer; transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .agp-submit-btn:hover { background: var(--lime); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,230,118,0.25); }
+    .agp-note { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .agp-success {
+      display: none; text-align: center; padding: 28px 0 4px;
+    }
+    .agp-success-icon { font-size: 48px; margin-bottom: 12px; }
+    .agp-success h4 {
+      font-family: 'Bebas Neue', sans-serif; font-size: 28px;
+      letter-spacing: 2px; color: var(--green); margin-bottom: 6px;
+    }
+    .agp-success p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .agp-success-back {
+      margin-top: 16px; background: transparent; border: 1px solid var(--border);
+      color: var(--muted); padding: 9px 20px; border-radius: 6px;
+      font-family: 'DM Sans', sans-serif; font-size: 12px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .agp-success-back:hover { border-color: var(--green); color: var(--green); }
+
+    @media (max-width: 900px) {
+      nav { padding: 18px 20px; }
+      .nav-links { display: none; }
+      .search-hero { padding: 40px 20px; }
+      .filters { display: none; }
+      .results-area { padding: 20px; }
+      .agp-form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="nav-logo">Ground<span>Finder</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="search.html" class="active">Find Grounds</a></li>
+      <li><a href="book.html">Book Now</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <a href="book.html" class="nav-cta">Book a Ground</a>
+  </nav>
+
+  <div class="search-hero">
+    <h1>Find <span>Grounds</span></h1>
+    <p>Browse 420+ cricket and football grounds across 12 cities in India</p>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="🔍  Search by name or city...">
+      <select id="cityFilter">
+        <option value="">All Cities</option>
+        <option value="Mumbai">🏙️ Mumbai</option>
+        <option value="Delhi">🏛️ Delhi</option>
+        <option value="Bangalore">🌿 Bangalore</option>
+        <option value="Pune">🌸 Pune</option>
+        <option value="Chennai">🌊 Chennai</option>
+        <option value="Hyderabad">💎 Hyderabad</option>
+        <option value="Kolkata">🎭 Kolkata</option>
+        <option value="Ahmedabad">🦁 Ahmedabad</option>
+        <option value="Jaipur">🌺 Jaipur</option>
+        <option value="Kochi">⛵ Kochi</option>
+        <option value="Chandigarh">🏔️ Chandigarh</option>
+        <option value="Lucknow">🌙 Lucknow</option>
+      </select>
+      <button onclick="applySearch()">Search</button>
+      <button class="gps-btn" id="gpsBtn" onclick="activateGPS()">
+        <span id="gpsIcon">📡</span><span id="gpsTxt">Near Me</span>
+      </button>
+    </div>
+    <div id="gpsStrip" style="display:none;" class="gps-strip">
+      <div class="gps-strip-left">
+        <div class="gps-dot"></div>
+        <p>Showing grounds near <span id="gpsLocLabel">you</span></p>
+      </div>
+      <div class="gps-strip-grounds" id="gpsNearbyPills"></div>
+    </div>
+
+    <!-- LOCATION BAR -->
+    <div class="location-bar" id="locationBar">
+      <div class="loc-pin">📍</div>
+      <div class="loc-details">
+        <div class="loc-label">Your Location</div>
+        <div class="loc-value" id="locValue">Not set — use GPS or enter manually</div>
+        <div class="loc-coords" id="locCoords"></div>
+      </div>
+      <button class="loc-change-btn" onclick="toggleManualLoc()" id="locChangeBtn">✏️ Set Manually</button>
+      <div class="loc-manual-row" id="locManualRow" style="display:none;">
+        <input class="loc-manual-input" id="locManualInput" placeholder="e.g. Koramangala, Bangalore" />
+        <button class="loc-set-btn" onclick="setManualLocation()">Set Location</button>
+      </div>
+    </div>
+
+    <div class="sport-tabs">
+      <button class="tab-btn active-all" onclick="setTab('all', this)">All Sports</button>
+      <button class="tab-btn" onclick="setTab('cricket', this)">🏏 Cricket</button>
+      <button class="tab-btn" onclick="setTab('football', this)">⚽ Football</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- FILTERS -->
+    <aside class="filters">
+      <div class="filter-group">
+        <div class="filter-label">Surface Type</div>
+        <div class="filter-options" id="surfaceFilters">
+          <div class="filter-chip" onclick="toggleChip(this, 'surface', 'Turf')">Turf</div>
+          <div class="filter-chip" onclick="toggleChip(this, 'surface', 'Natural Grass')">Natural Grass</div>
+          <div class="filter-chip" onclick="toggleChip(this, 'surface', 'Matting')">Matting</div>
+          <div class="filter-chip" onclick="toggleChip(this, 'surface', 'Concrete')">Concrete</div>
+          <div class="filter-chip" onclick="toggleChip(this, 'surface', 'Futsal')">Futsal</div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Ground Size</div>
+        <div class="filter-options">
+          <div class="filter-chip" onclick="toggleChip(this, 'size', 'Full Size')">Full Size</div>
+          <div class="filter-chip" onclick="toggleChip(this, 'size', '7-a-side')">7-a-side</div>
+          <div class="filter-chip" onclick="toggleChip(this, 'size', '5-a-side')">5-a-side</div>
+          <div class="filter-chip" onclick="toggleChip(this, 'size', 'Half Pitch')">Half Pitch</div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Amenities</div>
+        <div class="filter-options">
+          <div class="filter-chip" onclick="toggleChip(this, 'amenity', 'Floodlights')">💡 Floodlights</div>
+          <div class="filter-chip" onclick="toggleChip(this, 'amenity', 'Changing Rooms')">🚿 Changing Rooms</div>
+          <div class="filter-chip" onclick="toggleChip(this, 'amenity', 'Parking')">🅿️ Parking</div>
+          <div class="filter-chip" onclick="toggleChip(this, 'amenity', 'Cafeteria')">☕ Cafeteria</div>
+          <div class="filter-chip" onclick="toggleChip(this, 'amenity', 'Equipment Rental')">🎒 Equipment Rental</div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Price Range (₹/hr)</div>
+        <div class="range-slider">
+          <input type="range" id="priceRange" min="100" max="2000" value="2000" step="50" oninput="updatePrice(this)">
+          <div class="range-labels"><span>₹100</span><span id="priceLabel">₹2000</span></div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Availability</div>
+        <div class="filter-options">
+          <div class="filter-chip" onclick="toggleChip(this, 'avail', 'Available Now')">🟢 Available Now</div>
+          <div class="filter-chip" onclick="toggleChip(this, 'avail', 'Weekend')">📅 Weekend</div>
+          <div class="filter-chip" onclick="toggleChip(this, 'avail', 'Night Slots')">🌙 Night Slots</div>
+        </div>
+      </div>
+      <button onclick="resetFilters()" style="width:100%;padding:12px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;transition:all 0.2s;"
+        onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'"
+        onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">
+        Reset Filters
+      </button>
+    </aside>
+
+    <!-- RESULTS -->
+    <div class="results-area">
+      <div class="results-header">
+        <div class="results-count">Showing <span id="resultsCount">0</span> grounds</div>
+        <select class="sort-select" onchange="sortGrounds(this.value)" id="sortSelect">
+          <option value="rating">Sort: Best Rated</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="name">Name A–Z</option>
+          <option value="distance" id="sortDistOpt" disabled>📍 Nearest First</option>
+        </select>
+      </div>
+      <div class="grounds-grid" id="groundsGrid"></div>
+
+      <!-- ADD GROUND PANEL -->
+      <div class="add-ground-panel" id="addGroundPanel">
+        <div id="agpForm">
+          <div class="agp-header">
+            <div class="agp-icon">🏟️</div>
+            <div>
+              <div class="agp-title">List Your Ground</div>
+              <div class="agp-sub">Know a ground that's not listed? Add its details and help players in your city find it.</div>
+            </div>
+          </div>
+
+          <div class="agp-form-grid">
+            <div class="agp-field">
+              <label>Ground Name *</label>
+              <input type="text" id="agpName" placeholder="e.g. Shivaji Cricket Ground" />
+            </div>
+            <div class="agp-field">
+              <label>Sport *</label>
+              <select id="agpSport">
+                <option value="">Select sport</option>
+                <option value="cricket">🏏 Cricket</option>
+                <option value="football">⚽ Football</option>
+                <option value="both">🏅 Both</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="agp-form-grid">
+            <div class="agp-field">
+              <label>City *</label>
+              <select id="agpCity">
+                <option value="">Select city</option>
+                <option>Mumbai</option><option>Delhi</option><option>Bangalore</option>
+                <option>Pune</option><option>Chennai</option><option>Hyderabad</option>
+                <option>Kolkata</option><option>Ahmedabad</option><option>Jaipur</option>
+                <option>Kochi</option><option>Chandigarh</option><option>Lucknow</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="agp-field">
+              <label>Full Address *</label>
+              <input type="text" id="agpAddress" placeholder="e.g. Dadar West, Mumbai" />
+            </div>
+          </div>
+
+          <div class="agp-form-grid">
+            <div class="agp-field">
+              <label>Surface Type</label>
+              <select id="agpSurface">
+                <option value="">Select surface</option>
+                <option>Turf</option><option>Natural Grass</option>
+                <option>Matting</option><option>Concrete</option><option>Futsal</option>
+              </select>
+            </div>
+            <div class="agp-field">
+              <label>Ground Size</label>
+              <select id="agpSize">
+                <option value="">Select size</option>
+                <option>Full Size</option><option>7-a-side</option>
+                <option>5-a-side</option><option>Half Pitch</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="agp-form-grid">
+            <div class="agp-field">
+              <label>Approx. Price (₹/hr)</label>
+              <input type="number" id="agpPrice" placeholder="e.g. 800" min="0" />
+            </div>
+            <div class="agp-field">
+              <label>Contact Number (optional)</label>
+              <input type="tel" id="agpPhone" placeholder="+91 98765 43210" />
+            </div>
+          </div>
+
+          <div class="agp-divider">Amenities Available</div>
+          <div class="agp-amenity-row">
+            <div class="agp-amenity-chip" onclick="this.classList.toggle('picked')">💡 Floodlights</div>
+            <div class="agp-amenity-chip" onclick="this.classList.toggle('picked')">🚿 Changing Rooms</div>
+            <div class="agp-amenity-chip" onclick="this.classList.toggle('picked')">🅿️ Parking</div>
+            <div class="agp-amenity-chip" onclick="this.classList.toggle('picked')">☕ Cafeteria</div>
+            <div class="agp-amenity-chip" onclick="this.classList.toggle('picked')">🎒 Equipment Rental</div>
+            <div class="agp-amenity-chip" onclick="this.classList.toggle('picked')">🚽 Washrooms</div>
+            <div class="agp-amenity-chip" onclick="this.classList.toggle('picked')">📷 CCTV Security</div>
+            <div class="agp-amenity-chip" onclick="this.classList.toggle('picked')">🧴 First Aid</div>
+          </div>
+
+          <div class="agp-field agp-form-grid full" style="margin-bottom:18px;">
+            <label>Additional Notes (optional)</label>
+            <textarea id="agpNotes" placeholder="Opening hours, special rules, landmark, etc."></textarea>
+          </div>
+
+          <div class="agp-submit-row">
+            <button class="agp-submit-btn" onclick="submitGround()">Submit Ground</button>
+            <p class="agp-note">📋 Our team reviews submissions within 24–48 hrs.<br>Listed grounds get a verified badge on the platform.</p>
+          </div>
+        </div>
+
+        <!-- Success state -->
+        <div class="agp-success" id="agpSuccess">
+          <div class="agp-success-icon">✅</div>
+          <h4>Ground Submitted!</h4>
+          <p>Thanks for the contribution. Our team will verify the details<br>and list it within 24–48 hours.</p>
+          <button class="agp-success-back" onclick="resetGroundForm()">+ Submit Another Ground</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extended grounds data: adds Kolkata, Ahmedabad, Jaipur, Kochi, Chandigarh, Lucknow -->
+  <script>
+    function getGrounds() {
+      return [
+        // ── MUMBAI ──────────────────────────────────────────────
+        { id:1, name:'Wankhede Practice Nets', sport:'cricket', city:'Mumbai', address:'Churchgate, Mumbai', surface:'Turf', size:'Full Size', price:900, rating:4.8, reviews:312, available:true, amenities:['Floodlights','Changing Rooms','Parking'], lat:18.9388, lng:72.8258 },
+        { id:2, name:'Andheri Sports Complex', sport:'football', city:'Mumbai', address:'Andheri West, Mumbai', surface:'Natural Grass', size:'Full Size', price:1200, rating:4.6, reviews:198, available:true, amenities:['Floodlights','Cafeteria','Changing Rooms'], lat:19.1367, lng:72.8296 },
+        { id:3, name:'Shivaji Park Cricket Ground', sport:'cricket', city:'Mumbai', address:'Dadar, Mumbai', surface:'Matting', size:'Full Size', price:700, rating:4.5, reviews:274, available:false, amenities:['Parking','Changing Rooms'], lat:19.0213, lng:72.8416 },
+        { id:4, name:'Bandra Kurla Turf Arena', sport:'football', city:'Mumbai', address:'BKC, Mumbai', surface:'Turf', size:'5-a-side', price:800, rating:4.7, reviews:156, available:true, amenities:['Floodlights','Parking','Equipment Rental'], lat:19.0596, lng:72.8656 },
+
+        // ── DELHI ────────────────────────────────────────────────
+        { id:5, name:'Feroz Shah Kotla Nets', sport:'cricket', city:'Delhi', address:'Bahadur Shah Zafar Marg, Delhi', surface:'Turf', size:'Full Size', price:1100, rating:4.9, reviews:421, available:true, amenities:['Floodlights','Changing Rooms','Cafeteria','Parking'], lat:28.6376, lng:77.2397 },
+        { id:6, name:'Siri Fort Football Ground', sport:'football', city:'Delhi', address:'Siri Fort, South Delhi', surface:'Natural Grass', size:'Full Size', price:1000, rating:4.5, reviews:187, available:true, amenities:['Changing Rooms','Parking'], lat:28.5494, lng:77.2238 },
+        { id:7, name:'Rohini Sports Academy', sport:'cricket', city:'Delhi', address:'Rohini Sector 8, Delhi', surface:'Matting', size:'Half Pitch', price:600, rating:4.3, reviews:98, available:true, amenities:['Floodlights','Parking'], lat:28.7495, lng:77.0785 },
+        { id:8, name:'Dwarka Futsal Hub', sport:'football', city:'Delhi', address:'Dwarka Sector 10, Delhi', surface:'Futsal', size:'5-a-side', price:750, rating:4.6, reviews:204, available:false, amenities:['Floodlights','Changing Rooms','Equipment Rental'], lat:28.5851, lng:77.0541 },
+
+        // ── BANGALORE ────────────────────────────────────────────
+        { id:9, name:'Chinnaswamy Cricket Nets', sport:'cricket', city:'Bangalore', address:'MG Road, Bangalore', surface:'Turf', size:'Full Size', price:950, rating:4.7, reviews:388, available:true, amenities:['Floodlights','Cafeteria','Changing Rooms','Parking'], lat:12.9792, lng:77.5993 },
+        { id:10, name:'Koramangala Football Arena', sport:'football', city:'Bangalore', address:'Koramangala 5th Block, Bangalore', surface:'Turf', size:'7-a-side', price:1100, rating:4.8, reviews:267, available:true, amenities:['Floodlights','Changing Rooms','Equipment Rental'], lat:12.9352, lng:77.6245 },
+        { id:11, name:'Whitefield Cricket Club', sport:'cricket', city:'Bangalore', address:'Whitefield, Bangalore', surface:'Natural Grass', size:'Full Size', price:800, rating:4.4, reviews:142, available:false, amenities:['Parking','Changing Rooms'], lat:12.9698, lng:77.7499 },
+
+        // ── PUNE ─────────────────────────────────────────────────
+        { id:12, name:'Balewadi Cricket Stadium', sport:'cricket', city:'Pune', address:'Balewadi, Pune', surface:'Turf', size:'Full Size', price:850, rating:4.6, reviews:219, available:true, amenities:['Floodlights','Cafeteria','Parking','Changing Rooms'], lat:18.5760, lng:73.7794 },
+        { id:13, name:'Aundh Football Ground', sport:'football', city:'Pune', address:'Aundh, Pune', surface:'Natural Grass', size:'Full Size', price:900, rating:4.5, reviews:176, available:true, amenities:['Floodlights','Changing Rooms','Parking'], lat:18.5646, lng:73.8073 },
+        { id:14, name:'Kothrud Turf 5s', sport:'football', city:'Pune', address:'Kothrud, Pune', surface:'Turf', size:'5-a-side', price:650, rating:4.4, reviews:110, available:true, amenities:['Floodlights','Equipment Rental'], lat:18.5074, lng:73.8077 },
+
+        // ── CHENNAI ──────────────────────────────────────────────
+        { id:15, name:'Chepauk Practice Arena', sport:'cricket', city:'Chennai', address:'Triplicane, Chennai', surface:'Turf', size:'Full Size', price:1000, rating:4.8, reviews:301, available:true, amenities:['Floodlights','Cafeteria','Changing Rooms','Parking'], lat:13.0629, lng:80.2792 },
+        { id:16, name:'Anna Nagar Football Hub', sport:'football', city:'Chennai', address:'Anna Nagar West, Chennai', surface:'Turf', size:'7-a-side', price:900, rating:4.5, reviews:189, available:true, amenities:['Floodlights','Changing Rooms'], lat:13.0882, lng:80.2101 },
+        { id:17, name:'Velachery Cricket Nets', sport:'cricket', city:'Chennai', address:'Velachery, Chennai', surface:'Matting', size:'Half Pitch', price:500, rating:4.2, reviews:87, available:false, amenities:['Parking'], lat:12.9815, lng:80.2180 },
+
+        // ── HYDERABAD ────────────────────────────────────────────
+        { id:18, name:'Uppal Cricket Ground', sport:'cricket', city:'Hyderabad', address:'Uppal, Hyderabad', surface:'Turf', size:'Full Size', price:900, rating:4.7, reviews:248, available:true, amenities:['Floodlights','Cafeteria','Changing Rooms','Parking'], lat:17.4052, lng:78.5589 },
+        { id:19, name:'Gachibowli Football Stadium', sport:'football', city:'Hyderabad', address:'Gachibowli, Hyderabad', surface:'Natural Grass', size:'Full Size', price:1100, rating:4.6, reviews:193, available:true, amenities:['Floodlights','Parking','Changing Rooms'], lat:17.4401, lng:78.3489 },
+        { id:20, name:'Banjara Hills 5-a-side', sport:'football', city:'Hyderabad', address:'Banjara Hills, Hyderabad', surface:'Futsal', size:'5-a-side', price:700, rating:4.4, reviews:121, available:true, amenities:['Floodlights','Equipment Rental'], lat:17.4156, lng:78.4480 },
+
+        // ── KOLKATA ──────────────────────────────────────────────
+        { id:21, name:'Eden Gardens Practice Nets', sport:'cricket', city:'Kolkata', address:'B.B.D. Bag, Kolkata', surface:'Turf', size:'Full Size', price:950, rating:4.9, reviews:378, available:true, amenities:['Floodlights','Cafeteria','Changing Rooms','Parking'], lat:22.5645, lng:88.3433 },
+        { id:22, name:'Salt Lake Football Ground', sport:'football', city:'Kolkata', address:'Salt Lake Sector V, Kolkata', surface:'Natural Grass', size:'Full Size', price:850, rating:4.7, reviews:241, available:true, amenities:['Floodlights','Changing Rooms','Parking'], lat:22.5706, lng:88.4093 },
+        { id:23, name:'Behala Cricket Academy', sport:'cricket', city:'Kolkata', address:'Behala, Kolkata', surface:'Matting', size:'Half Pitch', price:450, rating:4.3, reviews:96, available:true, amenities:['Parking','Changing Rooms'], lat:22.4936, lng:88.3155 },
+        { id:24, name:'Dum Dum Futsal Arena', sport:'football', city:'Kolkata', address:'Dum Dum, Kolkata', surface:'Futsal', size:'5-a-side', price:600, rating:4.5, reviews:148, available:false, amenities:['Floodlights','Equipment Rental'], lat:22.6520, lng:88.3945 },
+
+        // ── AHMEDABAD ────────────────────────────────────────────
+        { id:25, name:'Narendra Modi Stadium Nets', sport:'cricket', city:'Ahmedabad', address:'Motera, Ahmedabad', surface:'Turf', size:'Full Size', price:1200, rating:4.9, reviews:412, available:true, amenities:['Floodlights','Cafeteria','Changing Rooms','Parking'], lat:23.0920, lng:72.5966 },
+        { id:26, name:'Sabarmati Football Ground', sport:'football', city:'Ahmedabad', address:'Sabarmati, Ahmedabad', surface:'Natural Grass', size:'Full Size', price:800, rating:4.5, reviews:163, available:true, amenities:['Floodlights','Changing Rooms','Parking'], lat:23.0713, lng:72.5655 },
+        { id:27, name:'Satellite Cricket Club', sport:'cricket', city:'Ahmedabad', address:'Satellite, Ahmedabad', surface:'Matting', size:'Full Size', price:600, rating:4.3, reviews:118, available:true, amenities:['Parking','Changing Rooms'], lat:23.0259, lng:72.5100 },
+        { id:28, name:'Vastrapur Turf 7s', sport:'football', city:'Ahmedabad', address:'Vastrapur, Ahmedabad', surface:'Turf', size:'7-a-side', price:750, rating:4.4, reviews:132, available:false, amenities:['Floodlights','Equipment Rental'], lat:23.0395, lng:72.5298 },
+
+        // ── JAIPUR ───────────────────────────────────────────────
+        { id:29, name:'SMS Cricket Stadium Nets', sport:'cricket', city:'Jaipur', address:'Sawai Mansingh Road, Jaipur', surface:'Turf', size:'Full Size', price:850, rating:4.7, reviews:226, available:true, amenities:['Floodlights','Cafeteria','Changing Rooms','Parking'], lat:26.8947, lng:75.8049 },
+        { id:30, name:'Mansarovar Football Hub', sport:'football', city:'Jaipur', address:'Mansarovar, Jaipur', surface:'Natural Grass', size:'Full Size', price:700, rating:4.4, reviews:142, available:true, amenities:['Floodlights','Changing Rooms','Parking'], lat:26.8508, lng:75.7681 },
+        { id:31, name:'Vaishali Nagar Cricket Nets', sport:'cricket', city:'Jaipur', address:'Vaishali Nagar, Jaipur', surface:'Matting', size:'Half Pitch', price:450, rating:4.2, reviews:79, available:true, amenities:['Parking'], lat:26.9124, lng:75.7348 },
+        { id:32, name:'Pink City Futsal Arena', sport:'football', city:'Jaipur', address:'Tonk Road, Jaipur', surface:'Futsal', size:'5-a-side', price:600, rating:4.5, reviews:167, available:false, amenities:['Floodlights','Equipment Rental','Changing Rooms'], lat:26.8680, lng:75.8059 },
+
+        // ── KOCHI ────────────────────────────────────────────────
+        { id:33, name:'Jawaharlal Nehru Stadium Nets', sport:'football', city:'Kochi', address:'Kaloor, Kochi', surface:'Natural Grass', size:'Full Size', price:900, rating:4.8, reviews:289, available:true, amenities:['Floodlights','Cafeteria','Changing Rooms','Parking'], lat:9.9946, lng:76.2868 },
+        { id:34, name:'Marine Drive Cricket Ground', sport:'cricket', city:'Kochi', address:'Marine Drive, Kochi', surface:'Turf', size:'Full Size', price:800, rating:4.6, reviews:198, available:true, amenities:['Floodlights','Changing Rooms','Parking'], lat:9.9830, lng:76.2730 },
+        { id:35, name:'Edapally Futsal Zone', sport:'football', city:'Kochi', address:'Edapally, Kochi', surface:'Futsal', size:'5-a-side', price:650, rating:4.4, reviews:121, available:true, amenities:['Floodlights','Equipment Rental'], lat:10.0269, lng:76.3089 },
+        { id:36, name:'Kakkanad Cricket Academy', sport:'cricket', city:'Kochi', address:'Kakkanad, Kochi', surface:'Matting', size:'Half Pitch', price:400, rating:4.2, reviews:68, available:false, amenities:['Parking'], lat:10.0117, lng:76.3531 },
+
+        // ── CHANDIGARH ───────────────────────────────────────────
+        { id:37, name:'Sector 16 Cricket Stadium', sport:'cricket', city:'Chandigarh', address:'Sector 16, Chandigarh', surface:'Turf', size:'Full Size', price:800, rating:4.7, reviews:187, available:true, amenities:['Floodlights','Cafeteria','Changing Rooms','Parking'], lat:30.7441, lng:76.7870 },
+        { id:38, name:'Tau Devi Lal Football Ground', sport:'football', city:'Chandigarh', address:'Sector 42, Chandigarh', surface:'Natural Grass', size:'Full Size', price:700, rating:4.5, reviews:134, available:true, amenities:['Floodlights','Changing Rooms','Parking'], lat:30.7208, lng:76.7660 },
+        { id:39, name:'Mohali Cricket Nets', sport:'cricket', city:'Chandigarh', address:'Phase 9, Mohali', surface:'Matting', size:'Half Pitch', price:500, rating:4.3, reviews:92, available:true, amenities:['Parking','Changing Rooms'], lat:30.7045, lng:76.7179 },
+        { id:40, name:'Sector 46 Turf 5s', sport:'football', city:'Chandigarh', address:'Sector 46, Chandigarh', surface:'Turf', size:'5-a-side', price:650, rating:4.4, reviews:109, available:false, amenities:['Floodlights','Equipment Rental'], lat:30.7058, lng:76.7716 },
+
+        // ── LUCKNOW ──────────────────────────────────────────────
+        { id:41, name:'Ekana Cricket Stadium Nets', sport:'cricket', city:'Lucknow', address:'Viraj Khand, Lucknow', surface:'Turf', size:'Full Size', price:900, rating:4.8, reviews:243, available:true, amenities:['Floodlights','Cafeteria','Changing Rooms','Parking'], lat:26.8929, lng:80.9485 },
+        { id:42, name:'Ambedkar Stadium Ground', sport:'football', city:'Lucknow', address:'Vibhuti Khand, Lucknow', surface:'Natural Grass', size:'Full Size', price:700, rating:4.5, reviews:158, available:true, amenities:['Floodlights','Changing Rooms','Parking'], lat:26.8741, lng:80.9997 },
+        { id:43, name:'Gomti Nagar Cricket Club', sport:'cricket', city:'Lucknow', address:'Gomti Nagar, Lucknow', surface:'Matting', size:'Half Pitch', price:450, rating:4.3, reviews:87, available:true, amenities:['Parking','Changing Rooms'], lat:26.8555, lng:81.0065 },
+        { id:44, name:'Hazratganj Futsal Arena', sport:'football', city:'Lucknow', address:'Hazratganj, Lucknow', surface:'Futsal', size:'5-a-side', price:600, rating:4.4, reviews:114, available:false, amenities:['Floodlights','Equipment Rental'], lat:26.8553, lng:80.9456 },
+      ];
+    }
+  </script>
+  <script src="app.js"></script>
+  <script>
+    let currentSport = 'all';
+    let activeFilters = { surface: [], size: [], amenity: [], avail: [] };
+    let maxPrice = 2000;
+    let sortBy = 'rating';
+    let searchQuery = '';
+    let cityQuery = '';
+    let userLat = null, userLng = null;
+
+    function haversine(lat1, lon1, lat2, lon2) {
+      const R = 6371, dLat=(lat2-lat1)*Math.PI/180, dLon=(lon2-lon1)*Math.PI/180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+    function fmtDist(d) { return d < 1 ? `${Math.round(d*1000)}m` : `${d.toFixed(1)}km`; }
+
+    function quickJump(id) {
+      window.location.href = 'book.html?id=' + id;
+    }
+
+    // Read URL param
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('sport')) {
+      currentSport = params.get('sport');
+      document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn');
+      const map = { all: 'active-all', cricket: 'active-cricket', football: 'active-football' };
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.textContent.toLowerCase().includes(currentSport) || (currentSport === 'all' && b.textContent.includes('All')))
+          b.classList.add(map[currentSport]);
+      });
+    }
+
+    function setTab(sport, el) {
+      currentSport = sport;
+      document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn');
+      const map = { all: 'active-all', cricket: 'active-cricket', football: 'active-football' };
+      el.classList.add(map[sport]);
+      render();
+    }
+
+    function toggleChip(el, type, val) {
+      el.classList.toggle('selected');
+      if (el.classList.contains('selected')) activeFilters[type].push(val);
+      else activeFilters[type] = activeFilters[type].filter(v => v !== val);
+      render();
+    }
+
+    function updatePrice(el) {
+      maxPrice = +el.value;
+      const pct = ((maxPrice - 100) / 1900) * 100;
+      el.style.background = `linear-gradient(to right, var(--green) 0%, var(--green) ${pct}%, var(--border) ${pct}%)`;
+      document.getElementById('priceLabel').textContent = '₹' + maxPrice;
+      render();
+    }
+
+    function applySearch() {
+      searchQuery = document.getElementById('searchInput').value.toLowerCase();
+      cityQuery = document.getElementById('cityFilter').value;
+      render();
+    }
+    document.getElementById('searchInput').addEventListener('keyup', e => { if (e.key === 'Enter') applySearch(); });
+
+    function sortGrounds(val) { sortBy = val; render(); }
+
+    function resetFilters() {
+      activeFilters = { surface: [], size: [], amenity: [], avail: [] };
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('selected'));
+      maxPrice = 2000;
+      document.getElementById('priceRange').value = 2000;
+      document.getElementById('priceRange').style.background = `linear-gradient(to right, var(--green) 0%, var(--green) 100%, var(--border) 100%)`;
+      document.getElementById('priceLabel').textContent = '₹2000';
+      render();
+    }
+
+    function render() {
+      let grounds = getGrounds();
+      if (currentSport !== 'all') grounds = grounds.filter(g => g.sport === currentSport);
+      if (searchQuery) grounds = grounds.filter(g => g.name.toLowerCase().includes(searchQuery) || g.city.toLowerCase().includes(searchQuery));
+      if (cityQuery) grounds = grounds.filter(g => g.city === cityQuery);
+      if (activeFilters.surface.length) grounds = grounds.filter(g => activeFilters.surface.includes(g.surface));
+      grounds = grounds.filter(g => g.price <= maxPrice);
+
+      // Attach distance if GPS active
+      if (userLat !== null) {
+        grounds = grounds.map(g => ({...g, dist: haversine(userLat, userLng, g.lat, g.lng)}));
+      }
+
+      if (sortBy === 'rating') grounds.sort((a,b) => b.rating - a.rating);
+      else if (sortBy === 'price_asc') grounds.sort((a,b) => a.price - b.price);
+      else if (sortBy === 'price_desc') grounds.sort((a,b) => b.price - a.price);
+      else if (sortBy === 'name') grounds.sort((a,b) => a.name.localeCompare(b.name));
+      else if (sortBy === 'distance' && userLat !== null) grounds.sort((a,b) => a.dist - b.dist);
+
+      document.getElementById('resultsCount').textContent = grounds.length;
+      const grid = document.getElementById('groundsGrid');
+
+      if (!grounds.length) {
+        grid.innerHTML = `<div class="no-results" style="grid-column:1/-1">
+          <div class="icon">🔍</div>
+          <h3>No grounds found</h3>
+          <p>Try adjusting your filters or search query</p>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = grounds.map(g => `
+        <a href="book.html?id=${g.id}" class="ground-card">
+          <div class="ground-img ${g.sport}-bg">
+            <span class="ground-tag ${g.sport}">${g.sport === 'cricket' ? '🏏 Cricket' : '⚽ Football'}</span>
+            ${g.available ? '<span class="available-badge">Available</span>' : ''}
+            ${g.sport === 'cricket' ? '🏟️' : '⚽'}
+          </div>
+          <div class="ground-info">
+            <h4>${g.name}</h4>
+            <div class="ground-meta">
+              <span>📍 ${g.city}</span>
+              <span>🌿 ${g.surface}</span>
+              <span>👥 ${g.size}</span>
+              ${g.dist != null ? `<span class="dist-tag">📏 ${fmtDist(g.dist)}</span>` : ''}
+            </div>
+            <div class="ground-amenities">
+              ${g.amenities.map(a => `<span class="amenity-tag">${a}</span>`).join('')}
+            </div>
+            <div class="ground-footer">
+              <div class="price">₹${g.price}<span>/hr</span></div>
+              <div class="rating">
+                <span class="stars">${'★'.repeat(Math.floor(g.rating))}</span>
+                <span>${g.rating}</span>
+                <span class="count">(${g.reviews})</span>
+              </div>
+            </div>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    render();
+
+    // ── LOCATION BAR ──────────────────────────────────────────────
+    // Update location bar when GPS activates
+    const _origActivateGPS = activateGPS;
+    function activateGPS() {
+      const btn = document.getElementById('gpsBtn');
+      const icon = document.getElementById('gpsIcon');
+      const txt = document.getElementById('gpsTxt');
+      if (!navigator.geolocation) { txt.textContent = 'Not supported'; return; }
+      btn.classList.add('locating'); icon.textContent = '⏳'; txt.textContent = 'Locating…';
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          userLat = pos.coords.latitude; userLng = pos.coords.longitude;
+          btn.classList.remove('locating'); btn.classList.add('active');
+          icon.textContent = '✅'; txt.textContent = 'Near Me';
+          document.getElementById('sortDistOpt').disabled = false;
+          document.getElementById('sortSelect').value = 'distance';
+          sortBy = 'distance';
+          document.getElementById('gpsLocLabel').textContent = `${userLat.toFixed(3)}°N, ${userLng.toFixed(3)}°E`;
+          const top3 = getGrounds()
+            .map(g => ({...g, dist: haversine(userLat, userLng, g.lat, g.lng)}))
+            .sort((a,b) => a.dist-b.dist).slice(0,3);
+          document.getElementById('gpsNearbyPills').innerHTML = top3.map(g =>
+            `<div class="gps-nearby-pill" onclick="quickJump(${g.id})">
+              ${g.sport==='cricket'?'🏏':'⚽'} ${g.name}
+              <span class="dist">${fmtDist(g.dist)}</span>
+            </div>`
+          ).join('');
+          document.getElementById('gpsStrip').style.display = 'flex';
+          // Update location bar
+          document.getElementById('locValue').textContent = `GPS Location Detected`;
+          document.getElementById('locCoords').textContent = `${userLat.toFixed(4)}°N, ${userLng.toFixed(4)}°E`;
+          document.getElementById('locChangeBtn').textContent = '✏️ Change';
+          document.getElementById('locManualRow').style.display = 'none';
+          render();
+        },
+        () => { btn.classList.remove('locating'); icon.textContent='❌'; txt.textContent='Denied'; }
+      );
+    }
+
+    function toggleManualLoc() {
+      const row = document.getElementById('locManualRow');
+      row.style.display = row.style.display === 'none' ? 'flex' : 'none';
+      if (row.style.display === 'flex') document.getElementById('locManualInput').focus();
+    }
+
+    function setManualLocation() {
+      const val = document.getElementById('locManualInput').value.trim();
+      if (!val) return;
+      document.getElementById('locValue').textContent = val;
+      document.getElementById('locCoords').textContent = 'Manually set location';
+      document.getElementById('locChangeBtn').textContent = '✏️ Change';
+      document.getElementById('locManualRow').style.display = 'none';
+      // Try to match to a city for filtering
+      const cityMatch = ['Mumbai','Delhi','Bangalore','Pune','Chennai','Hyderabad','Kolkata','Ahmedabad','Jaipur','Kochi','Chandigarh','Lucknow']
+        .find(c => val.toLowerCase().includes(c.toLowerCase()));
+      if (cityMatch) {
+        document.getElementById('cityFilter').value = cityMatch;
+        cityQuery = cityMatch;
+        render();
+      }
+    }
+
+    document.getElementById('locManualInput').addEventListener('keyup', e => {
+      if (e.key === 'Enter') setManualLocation();
+    });
+
+    // ── ADD GROUND FORM ───────────────────────────────────────────
+    function submitGround() {
+      const name = document.getElementById('agpName').value.trim();
+      const sport = document.getElementById('agpSport').value;
+      const city = document.getElementById('agpCity').value;
+      const address = document.getElementById('agpAddress').value.trim();
+      if (!name || !sport || !city || !address) {
+        alert('Please fill in all required fields (marked with *).'); return;
+      }
+      document.getElementById('agpForm').style.display = 'none';
+      document.getElementById('agpSuccess').style.display = 'block';
+    }
+
+    function resetGroundForm() {
+      document.getElementById('agpName').value = '';
+      document.getElementById('agpSport').value = '';
+      document.getElementById('agpCity').value = '';
+      document.getElementById('agpAddress').value = '';
+      document.getElementById('agpSurface').value = '';
+      document.getElementById('agpSize').value = '';
+      document.getElementById('agpPrice').value = '';
+      document.getElementById('agpPhone').value = '';
+      document.getElementById('agpNotes').value = '';
+      document.querySelectorAll('.agp-amenity-chip').forEach(c => c.classList.remove('picked'));
+      document.getElementById('agpForm').style.display = 'block';
+      document.getElementById('agpSuccess').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

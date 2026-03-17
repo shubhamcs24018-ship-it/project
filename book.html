@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book a Ground — GroundFinder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green: #00E676; --lime: #C6FF00;
+      --navy: #060E1A; --dark: #0B1826;
+      --card: #0F2035; --border: #1A3352;
+      --text: #E8F4FF; --muted: #6B8FAF;
+      --cricket: #FF6B35; --football: #00E676;
+    }
+    body { background: var(--navy); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(6,14,26,0.97);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 3px; color: var(--green); text-decoration: none; }
+    .nav-logo span { color: var(--text); }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--green); }
+    .nav-cta { background: var(--green); color: var(--navy); padding: 9px 22px; border-radius: 4px; font-weight: 600; font-size: 12px; text-decoration: none; letter-spacing: 1px; text-transform: uppercase; transition: background 0.2s; }
+    .nav-cta:hover { background: var(--lime); }
+
+    /* GROUND SELECTOR BANNER */
+    .ground-banner {
+      background: var(--dark);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 60px;
+      position: relative; overflow: hidden;
+    }
+    .ground-banner::after {
+      content: '';
+      position: absolute; right: -100px; top: -100px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(0,230,118,0.07) 0%, transparent 70%);
+    }
+    .ground-banner-inner {
+      max-width: 1300px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+    }
+    .ground-banner h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(40px, 5vw, 64px);
+      letter-spacing: 3px; line-height: 1;
+    }
+    .ground-banner h1 span { color: var(--green); }
+    .ground-banner p { color: var(--muted); margin-top: 8px; font-size: 15px; }
+
+    /* GROUND PICKER */
+    .ground-pick-grid {
+      display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px;
+    }
+    .ground-pick-btn {
+      padding: 10px 20px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; cursor: pointer; color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 13px;
+      transition: all 0.2s; text-align: left;
+    }
+    .ground-pick-btn:hover { border-color: var(--green); }
+    .ground-pick-btn.selected { border-color: var(--green); background: rgba(0,230,118,0.07); }
+    .ground-pick-btn .gpb-name { font-weight: 600; display: block; }
+    .ground-pick-btn .gpb-meta { color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+    /* MAIN BOOKING LAYOUT */
+    .booking-main {
+      max-width: 1300px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 380px; gap: 40px;
+      padding: 48px 60px;
+    }
+
+    /* BOOKING FORM */
+    .booking-form { }
+
+    .step-header {
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 32px;
+    }
+    .step-num {
+      width: 36px; height: 36px;
+      background: var(--green); color: var(--navy);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif; font-size: 18px;
+      font-weight: 700; flex-shrink: 0;
+    }
+    .step-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; letter-spacing: 1px; font-weight: 600; text-transform: uppercase; }
+
+    .booking-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    /* CALENDAR */
+    .calendar-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .cal-month {
+      font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px;
+    }
+    .cal-nav {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text); width: 32px; height: 32px;
+      border-radius: 50%; cursor: pointer; font-size: 14px;
+      transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+    }
+    .cal-nav:hover { border-color: var(--green); color: var(--green); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-day-label { text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 1px; padding: 4px 0; }
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 6px; font-size: 13px; cursor: pointer;
+      transition: all 0.2s; border: 1px solid transparent;
+    }
+    .cal-day:hover:not(.disabled):not(.selected) { background: rgba(0,230,118,0.1); border-color: var(--green); color: var(--green); }
+    .cal-day.selected { background: var(--green); color: var(--navy); font-weight: 700; }
+    .cal-day.today { border-color: var(--border); color: var(--green); }
+    .cal-day.disabled { color: var(--border); cursor: not-allowed; }
+    .cal-day.empty { cursor: default; }
+
+
+
+    /* FORM */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .form-group label { font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+    .form-group input, .form-group select, .form-group textarea {
+      background: var(--dark); border: 1px solid var(--border);
+      color: var(--text); padding: 12px 16px; border-radius: 6px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px;
+      outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--green); }
+    .form-group select option { background: var(--dark); }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    /* DURATION SELECTOR */
+    .duration-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .dur-btn {
+      padding: 10px 20px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted);
+      border-radius: 6px; cursor: pointer; font-size: 13px;
+      font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+    }
+    .dur-btn:hover { border-color: var(--text); color: var(--text); }
+    .dur-btn.selected { background: var(--green); color: var(--navy); border-color: var(--green); font-weight: 700; }
+
+    /* SUMMARY CARD */
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      position: sticky; top: 90px;
+    }
+    .summary-title {
+      font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px;
+      margin-bottom: 24px;
+    }
+    .summary-ground-card {
+      background: var(--dark); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px; margin-bottom: 24px;
+    }
+    .sg-icon { font-size: 36px; margin-bottom: 8px; }
+    .sg-name { font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+    .sg-meta { color: var(--muted); font-size: 13px; }
+
+    .summary-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .summary-row:last-of-type { border-bottom: none; }
+    .summary-row .lbl { color: var(--muted); }
+    .summary-row .val { font-weight: 500; }
+    .summary-row .val.highlight { color: var(--green); }
+    .summary-total {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 0 0; margin-top: 8px; border-top: 2px solid var(--green);
+    }
+    .summary-total .lbl { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; letter-spacing: 1px; font-weight: 600; text-transform: uppercase; }
+    .summary-total .amount { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: var(--green); }
+    .book-btn {
+      width: 100%; padding: 16px;
+      background: var(--green); color: var(--navy);
+      border: none; border-radius: 8px;
+      font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px;
+      cursor: pointer; margin-top: 20px;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .book-btn:hover { background: var(--lime); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,230,118,0.3); }
+    .book-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; box-shadow: none; }
+    .secure-note { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 12px; margin-top: 12px; }
+
+    /* AMENITIES SECTION */
+    .amenities-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      margin-top: 4px;
+    }
+    .amenity-chip {
+      background: var(--dark); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px;
+      display: flex; align-items: center; gap: 10px;
+      transition: border-color 0.2s;
+    }
+    .amenity-chip.available { border-color: rgba(0,230,118,0.3); }
+    .amenity-chip.unavailable { opacity: 0.45; }
+    .amenity-chip .ac-icon { font-size: 22px; flex-shrink: 0; }
+    .amenity-chip .ac-name { font-size: 13px; font-weight: 500; color: var(--text); }
+    .amenity-chip .ac-status { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .amenity-chip.available .ac-status { color: var(--green); }
+
+    .ground-specs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      margin-bottom: 20px;
+    }
+    .spec-box {
+      background: var(--dark); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px;
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .spec-box .sb-icon { font-size: 20px; flex-shrink: 0; }
+    .spec-box .sb-label { font-size: 11px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
+    .spec-box .sb-val { font-size: 13px; color: var(--text); line-height: 1.4; }
+    .specs-placeholder {
+      text-align: center; color: var(--muted); padding: 32px 0;
+      font-size: 14px;
+    }
+    .specs-placeholder .sp-icon { font-size: 40px; margin-bottom: 10px; }
+    .amenities-section-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 10px; margin-top: 20px;
+    }
+
+    /* SUMMARY location row */
+    .sum-loc-row {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; gap: 8px;
+    }
+    .sum-loc-row .lbl { color: var(--muted); flex-shrink: 0; }
+    .sum-loc-row .val { font-size: 12px; text-align: right; line-height: 1.4; }
+
+    /* SUCCESS MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(6,14,26,0.92);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; backdrop-filter: blur(8px);
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    .modal-overlay.show { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--card); border: 1px solid var(--green);
+      border-radius: 16px; padding: 60px 48px; text-align: center;
+      max-width: 480px; width: 90%;
+      transform: scale(0.9); transition: transform 0.3s;
+    }
+    .modal-overlay.show .modal { transform: scale(1); }
+    .modal-icon { font-size: 72px; margin-bottom: 24px; display: block; }
+    .modal h2 { font-family: 'Bebas Neue', sans-serif; font-size: 48px; letter-spacing: 3px; color: var(--green); margin-bottom: 12px; }
+    .modal p { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 24px; }
+    .modal-id { background: var(--dark); border: 1px solid var(--border); border-radius: 6px; padding: 12px 20px; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; letter-spacing: 2px; color: var(--green); margin-bottom: 28px; }
+    .modal-close { padding: 14px 40px; background: var(--green); color: var(--navy); border: none; border-radius: 6px; font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 2px; cursor: pointer; transition: background 0.2s; }
+    .modal-close:hover { background: var(--lime); }
+
+    /* RECENT BOOKINGS */
+    .recent-bookings {
+      margin-top: 28px;
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+    }
+    .recent-bookings-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 14px;
+    }
+    .rb-item {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--dark); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 14px;
+      margin-bottom: 10px; transition: border-color 0.2s;
+    }
+    .rb-item:last-child { margin-bottom: 0; }
+    .rb-item:hover { border-color: rgba(0,230,118,0.3); }
+    .rb-sport-icon { font-size: 22px; flex-shrink: 0; }
+    .rb-info { flex: 1; min-width: 0; }
+    .rb-name { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rb-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .rb-badge {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      padding: 3px 8px; border-radius: 4px; flex-shrink: 0;
+      text-transform: uppercase;
+    }
+    .rb-badge.confirmed { background: rgba(0,230,118,0.12); color: var(--green); border: 1px solid rgba(0,230,118,0.3); }
+    .rb-badge.completed { background: rgba(107,143,175,0.12); color: var(--muted); border: 1px solid var(--border); }
+
+    @media (max-width: 1000px) {
+      .booking-main { grid-template-columns: 1fr; padding: 24px; }
+      .summary-card { position: static; }
+    }
+    @media (max-width: 700px) {
+      nav { padding: 18px 20px; }
+      .nav-links { display: none; }
+      .ground-banner { padding: 32px 20px; }
+      .nearby-grounds-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="nav-logo">Ground<span>Finder</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="search.html">Find Grounds</a></li>
+      <li><a href="book.html" class="active">Book Now</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <a href="search.html" class="nav-cta">Browse All</a>
+  </nav>
+
+  <div class="ground-banner">
+    <div class="ground-banner-inner">
+      <div>
+        <h1>Book a <span>Ground</span></h1>
+        <p>Select your ground, pick a slot, and you're all set to play.</p>
+      </div>
+      <a href="search.html" style="background:transparent;border:1px solid var(--border);color:var(--muted);padding:12px 24px;border-radius:6px;text-decoration:none;font-size:13px;transition:all 0.2s;"
+        onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'"
+        onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">
+        ← Browse Grounds
+      </a>
+    </div>
+    <div style="max-width:1300px;margin:24px auto 0;" id="groundPicker"></div>
+  </div>
+
+  <div class="booking-main">
+    <div class="booking-form">
+
+      <!-- GROUND AMENITIES & INFO -->
+      <div class="booking-section" id="amenitiesSection">
+        <div class="step-header">
+          <div class="step-num" style="background:var(--border);color:var(--muted);">🏟️</div>
+          <div class="step-title">Ground Amenities & Info</div>
+        </div>
+
+        <!-- Placeholder when no ground selected -->
+        <div id="amenitiesPlaceholder" class="specs-placeholder">
+          <div class="sp-icon">🏟️</div>
+          <p>Select a ground above to view its amenities and specifications</p>
+        </div>
+
+        <!-- Ground specs + amenities shown after selection -->
+        <div id="amenitiesContent" style="display:none;">
+          <div class="ground-specs" id="groundSpecs"></div>
+          <div class="amenities-section-label">Available Amenities</div>
+          <div class="amenities-grid" id="amenitiesGrid"></div>
+        </div>
+      </div>
+
+      <!-- STEP 1: DATE -->
+      <div class="booking-section">
+        <div class="step-header">
+          <div class="step-num">1</div>
+          <div class="step-title">Select Date</div>
+        </div>
+        <div class="calendar-header">
+          <button class="cal-nav" onclick="prevMonth()">‹</button>
+          <div class="cal-month" id="calMonth"></div>
+          <button class="cal-nav" onclick="nextMonth()">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <!-- STEP 2: DURATION -->
+      <div class="booking-section">
+        <div class="step-header">
+          <div class="step-num">2</div>
+          <div class="step-title">Choose Duration</div>
+        </div>
+        <div class="duration-btns" id="durationBtns">
+          <button class="dur-btn" onclick="setDuration(1, this)">1 Hour</button>
+          <button class="dur-btn" onclick="setDuration(2, this)">2 Hours</button>
+          <button class="dur-btn" onclick="setDuration(3, this)">3 Hours</button>
+          <button class="dur-btn" onclick="setDuration(4, this)">4 Hours</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: DETAILS -->
+      <div class="booking-section">
+        <div class="step-header">
+          <div class="step-num">3</div>
+          <div class="step-title">Your Details</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="userName" placeholder="Rohit Sharma">
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="userPhone" placeholder="+91 98765 43210">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="userEmail" placeholder="you@email.com">
+          </div>
+          <div class="form-group">
+            <label>Number of Players</label>
+            <select id="players">
+              <option>5 Players</option>
+              <option>7 Players</option>
+              <option>11 Players</option>
+              <option>15 Players</option>
+              <option>20+ Players</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Special Requests (Optional)</label>
+          <textarea id="notes" placeholder="Any special requirements, equipment needs, etc."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="summary-card">
+      <div class="summary-title">Booking Summary</div>
+      <div class="summary-ground-card" id="summaryGroundCard">
+        <div class="sg-icon" id="sg-icon">🏟️</div>
+        <div class="sg-name" id="sg-name">Select a ground</div>
+        <div class="sg-meta" id="sg-meta">—</div>
+      </div>
+      <div class="summary-row"><span class="lbl">Date</span><span class="val" id="sum-date">—</span></div>
+      <div class="sum-loc-row"><span class="lbl">📍 Location</span><span class="val" id="sum-loc">Select a ground</span></div>
+      <div class="summary-row"><span class="lbl">Duration</span><span class="val" id="sum-dur">—</span></div>
+      <div class="summary-row"><span class="lbl">Rate</span><span class="val" id="sum-rate">—</span></div>
+      <div class="summary-row"><span class="lbl">GST (18%)</span><span class="val" id="sum-gst">—</span></div>
+      <div class="summary-total">
+        <span class="lbl">Total</span>
+        <span class="amount" id="sum-total">₹0</span>
+      </div>
+      <button class="book-btn" id="bookBtn" onclick="confirmBooking()" disabled>Confirm Booking</button>
+      <div class="secure-note">🔒 Secure & Instant Confirmation</div>
+
+      <!-- RECENT BOOKINGS -->
+      <div class="recent-bookings">
+        <div class="recent-bookings-title">Recent Bookings</div>
+
+        <div class="rb-item">
+          <span class="rb-sport-icon">🏏</span>
+          <div class="rb-info">
+            <div class="rb-name">Shivaji Cricket Ground</div>
+            <div class="rb-meta">16 Mar 2026 · 2 Hours · ₹2,360</div>
+          </div>
+          <span class="rb-badge confirmed">Confirmed</span>
+        </div>
+
+        <div class="rb-item">
+          <span class="rb-sport-icon">⚽</span>
+          <div class="rb-info">
+            <div class="rb-name">Deccan Football Arena</div>
+            <div class="rb-meta">10 Mar 2026 · 3 Hours · ₹4,248</div>
+          </div>
+          <span class="rb-badge completed">Completed</span>
+        </div>
+
+        <div class="rb-item">
+          <span class="rb-sport-icon">🏏</span>
+          <div class="rb-info">
+            <div class="rb-name">MCA Turf — Pune</div>
+            <div class="rb-meta">2 Mar 2026 · 1 Hour · ₹1,180</div>
+          </div>
+          <span class="rb-badge completed">Completed</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <span class="modal-icon">🎉</span>
+      <h2>Booked!</h2>
+      <p>Your ground has been successfully booked. See you on the pitch!</p>
+      <div class="modal-id" id="bookingId">GF-000000</div>
+      <button class="modal-close" onclick="closeModal()">Back to Home</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    let selectedGroundId = null;
+    let selectedDate = null;
+    let selectedDuration = 0;
+
+    // Calendar state
+    const now = new Date();
+    let calYear = now.getFullYear();
+    let calMonth = now.getMonth();
+
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+    // Load ground from URL
+    const params = new URLSearchParams(window.location.search);
+    const preId = params.get('id');
+
+    function renderGroundPicker() {
+      const grounds = getGrounds().slice(0, 8);
+      const container = document.getElementById('groundPicker');
+      container.innerHTML = `<div style="display:flex;gap:10px;flex-wrap:wrap;">` +
+        grounds.map(g => `
+          <button class="ground-pick-btn ${selectedGroundId == g.id ? 'selected' : ''}" onclick="selectGround(${g.id})">
+            <span class="gpb-name">${g.sport === 'cricket' ? '🏏' : '⚽'} ${g.name}</span>
+            <span class="gpb-meta">${g.city} · ₹${g.price}/hr</span>
+          </button>
+        `).join('') + `</div>`;
+    }
+
+    function selectGround(id) {
+      selectedGroundId = id;
+      renderGroundPicker();
+      renderAmenities();
+      updateSummary();
+    }
+
+    if (preId) selectGround(+preId);
+    renderGroundPicker();
+
+    // Amenities data per ground (keyed by ground id, falls back to sport defaults)
+    const amenitiesData = {
+      cricket: {
+        specs: [
+          { icon: '🏏', label: 'Sport', val: 'Cricket' },
+          { icon: '📐', label: 'Pitch Size', val: '20 × 3.05 m' },
+          { icon: '🌿', label: 'Surface', val: 'Natural Turf' },
+          { icon: '💡', label: 'Floodlights', val: 'Available (till 10 PM)' },
+        ],
+        amenities: [
+          { icon: '🚿', name: 'Changing Rooms', status: 'Available', ok: true },
+          { icon: '💡', name: 'Floodlights', status: 'Available', ok: true },
+          { icon: '🚽', name: 'Washrooms', status: 'Available', ok: true },
+          { icon: '🅿️', name: 'Parking', status: 'Available', ok: true },
+          { icon: '🧴', name: 'First Aid', status: 'Available', ok: true },
+          { icon: '🏪', name: 'Canteen / Café', status: 'Nearby', ok: true },
+          { icon: '📷', name: 'CCTV Security', status: 'Available', ok: true },
+          { icon: '🎽', name: 'Equipment Hire', status: 'On Request', ok: true },
+          { icon: '🏊', name: 'Swimming Pool', status: 'Not Available', ok: false },
+        ]
+      },
+      football: {
+        specs: [
+          { icon: '⚽', label: 'Sport', val: 'Football' },
+          { icon: '📐', label: 'Pitch Size', val: '105 × 68 m' },
+          { icon: '🌿', label: 'Surface', val: 'Synthetic Turf' },
+          { icon: '💡', label: 'Floodlights', val: 'Available (till 11 PM)' },
+        ],
+        amenities: [
+          { icon: '🚿', name: 'Changing Rooms', status: 'Available', ok: true },
+          { icon: '💡', name: 'Floodlights', status: 'Available', ok: true },
+          { icon: '🚽', name: 'Washrooms', status: 'Available', ok: true },
+          { icon: '🅿️', name: 'Parking', status: 'Available', ok: true },
+          { icon: '🧴', name: 'First Aid', status: 'Available', ok: true },
+          { icon: '🏪', name: 'Canteen / Café', status: 'Available', ok: true },
+          { icon: '📷', name: 'CCTV Security', status: 'Available', ok: true },
+          { icon: '⚽', name: 'Ball Hire', status: 'On Request', ok: true },
+          { icon: '🏊', name: 'Swimming Pool', status: 'Not Available', ok: false },
+        ]
+      }
+    };
+
+    function renderAmenities() {
+      const g = selectedGroundId ? getGrounds().find(x => x.id === selectedGroundId) : null;
+      const ph = document.getElementById('amenitiesPlaceholder');
+      const ct = document.getElementById('amenitiesContent');
+      if (!g) { ph.style.display = ''; ct.style.display = 'none'; return; }
+      ph.style.display = 'none'; ct.style.display = '';
+      const data = amenitiesData[g.sport] || amenitiesData.cricket;
+      // Patch surface from ground data if available
+      const specs = data.specs.map(s => s.label === 'Surface' && g.surface ? { ...s, val: g.surface } : s);
+      document.getElementById('groundSpecs').innerHTML = specs.map(s => `
+        <div class="spec-box">
+          <span class="sb-icon">${s.icon}</span>
+          <div>
+            <div class="sb-label">${s.label}</div>
+            <div class="sb-val">${s.val}</div>
+          </div>
+        </div>`).join('');
+      document.getElementById('amenitiesGrid').innerHTML = data.amenities.map(a => `
+        <div class="amenity-chip ${a.ok ? 'available' : 'unavailable'}">
+          <span class="ac-icon">${a.icon}</span>
+          <div>
+            <div class="ac-name">${a.name}</div>
+            <div class="ac-status">${a.ok ? '✓ ' : '✗ '}${a.status}</div>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderCalendar() {
+      document.getElementById('calMonth').textContent = monthNames[calMonth] + ' ' + calYear;
+      const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const today = new Date();
+
+      let html = days.map(d => `<div class="cal-day-label">${d}</div>`).join('');
+      for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(calYear, calMonth, d);
+        const isPast = date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const isToday = d === today.getDate() && calMonth === today.getMonth() && calYear === today.getFullYear();
+        const isSelected = selectedDate && selectedDate.getDate() === d && selectedDate.getMonth() === calMonth && selectedDate.getFullYear() === calYear;
+        let cls = 'cal-day';
+        if (isPast) cls += ' disabled';
+        else if (isSelected) cls += ' selected';
+        else if (isToday) cls += ' today';
+        html += `<div class="${cls}" ${!isPast ? `onclick="selectDate(${d})"` : ''}>${d}</div>`;
+      }
+      document.getElementById('calGrid').innerHTML = html;
+    }
+
+    function selectDate(d) {
+      selectedDate = new Date(calYear, calMonth, d);
+      renderCalendar();
+      updateSummary();
+    }
+
+    function prevMonth() {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    }
+    function nextMonth() {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+
+    function setDuration(hrs, el) {
+      selectedDuration = hrs;
+      document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('selected'));
+      el.classList.add('selected');
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const g = selectedGroundId ? getGrounds().find(x => x.id === selectedGroundId) : null;
+      document.getElementById('sg-icon').textContent = g ? (g.sport === 'cricket' ? '🏏' : '⚽') : '🏟️';
+      document.getElementById('sg-name').textContent = g ? g.name : 'Select a ground';
+      document.getElementById('sg-meta').textContent = g ? `${g.city} · ${g.surface}` : '—';
+      document.getElementById('sum-loc').textContent = g ? g.address : 'Select a ground';
+      document.getElementById('sum-date').textContent = selectedDate ? selectedDate.toLocaleDateString('en-IN', {weekday:'short',day:'numeric',month:'short',year:'numeric'}) : '—';
+      document.getElementById('sum-dur').textContent = selectedDuration ? selectedDuration + ' hour' + (selectedDuration > 1 ? 's' : '') : '—';
+      document.getElementById('sum-rate').textContent = g ? '₹' + g.price + '/hr' : '—';
+
+      if (g && selectedDuration) {
+        const subtotal = g.price * selectedDuration;
+        const gst = Math.round(subtotal * 0.18);
+        const total = subtotal + gst;
+        document.getElementById('sum-gst').textContent = '₹' + gst;
+        document.getElementById('sum-total').textContent = '₹' + total;
+      } else {
+        document.getElementById('sum-gst').textContent = '—';
+        document.getElementById('sum-total').textContent = '₹0';
+      }
+
+      const ready = g && selectedDate && selectedDuration;
+      document.getElementById('bookBtn').disabled = !ready;
+    }
+
+    function confirmBooking() {
+      const name = document.getElementById('userName').value.trim();
+      const phone = document.getElementById('userPhone').value.trim();
+      const email = document.getElementById('userEmail').value.trim();
+      if (!name || !phone || !email) { alert('Please fill in all required details.'); return; }
+      const id = 'GF-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('bookingId').textContent = id;
+      document.getElementById('modalOverlay').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('show');
+      window.location.href = 'index.html';
+    }
+
+    renderCalendar();
+    renderAmenities();
+    updateSummary();
+  </script>
+</body>
+</html>
